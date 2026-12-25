@@ -65,9 +65,11 @@ public class GetPodcastFeedEndpoint(IConfiguration configuration) : Endpoint<Get
 
         const string streamUrlSlug = "{Slug}";
 
+        // [REQUIREMENT] Specify the full file extension (.m4a) in the <enclosure url> path.
+        // Docs: https://help.apple.com/itc/podcasts_connect/#/itcb54353390
         var streamUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}"
             .AppendPathSegment(HttpContext.Request.PathBase)
-            .AppendPathSegments("daily-wire", "podcasts", "episodes", streamUrlSlug, "streams", "audio")
+            .AppendPathSegments("daily-wire", "podcasts", "episodes", streamUrlSlug, "streams", "audio.m4a")
             .SetQueryParam("auth", configuration["Authentication:AccessKey"]);
 
         var document = await new GetPodcastFeedQuery

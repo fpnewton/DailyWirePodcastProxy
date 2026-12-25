@@ -35,10 +35,14 @@ public class GetPodcastEpisodeAudioStreamEndpoint(
     public override void Configure()
     {
         // [REQUIREMENT] Media endpoints must support HTTP HEAD requests in addition to GET and byte-range requests.
+        // Include a ".m4a" route so enclosure URLs can specify the file extension per Apple Podcasts RSS guidelines.
         // Docs: https://podcasters.apple.com/support/823-podcast-requirements
         // Docs: https://podcasters.apple.com/support/829-validate-your-podcast
         Verbs(Http.GET, Http.HEAD);
-        Routes("daily-wire/podcasts/episodes/{Slug}/streams/audio");
+        Routes(
+            "daily-wire/podcasts/episodes/{Slug}/streams/audio",
+            "daily-wire/podcasts/episodes/{Slug}/streams/audio.m4a"
+        );
     }
 
     public override async Task HandleAsync(GetPodcastEpisodeAudioStreamRequest req, CancellationToken ct)
