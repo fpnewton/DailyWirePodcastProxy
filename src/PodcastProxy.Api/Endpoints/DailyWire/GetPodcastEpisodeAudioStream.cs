@@ -66,7 +66,10 @@ public class GetPodcastEpisodeAudioStreamEndpoint(
         }
 
         var isHead = HttpMethods.IsHead(HttpContext.Request.Method);
-        var upstreamMethod = isHead ? HttpMethod.Head : HttpMethod.Get;
+        var upstreamMethod = isHead
+            ? System.Net.Http.HttpMethod.Head
+            : System.Net.Http.HttpMethod.Get;
+
 
         // [REQUIREMENT] Forward HEAD and byte-range headers upstream for Apple Podcasts preflight and streaming.
         // Docs: https://podcasters.apple.com/support/823-podcast-requirements
