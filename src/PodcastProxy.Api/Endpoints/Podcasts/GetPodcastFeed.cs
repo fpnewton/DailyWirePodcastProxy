@@ -1,8 +1,10 @@
 using System.Net;
+using System.Text;
 using System.Xml;
 using Ardalis.Result;
 using FastEndpoints;
 using Flurl;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using PodcastProxy.Api.Extensions;
 using PodcastProxy.Application.Commands.Podcasts;
@@ -20,7 +22,10 @@ public class GetPodcastFeedEndpoint(IConfiguration configuration) : Endpoint<Get
 {
     public override void Configure()
     {
-        Get("podcasts/{PodcastId}/feed");
+        // [REQUIREMENT] RSS feed URLs must support HTTP HEAD requests in addition to GET.
+        // Docs: https://podcasters.apple.com/support/823-podcast-requirements
+        Verbs(Http.GET, Http.HEAD);
+        Routes("podcasts/{PodcastId}/feed");
     }
 
     public override async Task HandleAsync(GetPodcastFeedRequest req, CancellationToken ct)
@@ -79,15 +84,30 @@ public class GetPodcastFeedEndpoint(IConfiguration configuration) : Endpoint<Get
             return;
         }
 
-        var stream = new MemoryStream();
-        var settings = new XmlWriterSettings { Async = true };
-        var writer = XmlWriter.Create(stream, settings);
+        // [REQUIREMENT] Serialize as UTF-8 without a BOM so strict XML/RSS parsers accept the XML declaration cleanly.
+        // Docs: https://podcasters.apple.com/support/823-podcast-requirements
+        await using var stream = new MemoryStream();
+        var settings = new XmlWriterSettings
+        {
+            Async = true,
+            Encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)
+        };
 
-        await document.Value.WriteToAsync(writer, ct);
+        await using (var writer = XmlWriter.Create(stream, settings))
+        {
+            await document.Value.WriteToAsync(writer, ct);
+        }
 
-        writer.Close();
-        stream.Seek(0, SeekOrigin.Begin);
+        var xmlBytes = stream.ToArray();
 
-        await Send.StreamAsync(stream, contentType: "application/xml", cancellation: ct);
+        HttpContext.Response.ContentType = "application/xml";
+        HttpContext.Response.ContentLength = xmlBytes.Length;
+
+        // [REQUIREMENT] HTTP HEAD responses must return headers only with no response body.
+        // Docs: https://podcasters.apple.com/support/823-podcast-requirements
+        if (!HttpMethods.IsHead(HttpContext.Request.Method))
+        {
+            await HttpContext.Response.Body.WriteAsync(xmlBytes, ct);
+        }
     }
 }
