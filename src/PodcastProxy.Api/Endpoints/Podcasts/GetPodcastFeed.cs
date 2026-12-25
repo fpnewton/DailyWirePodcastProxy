@@ -102,7 +102,8 @@ public class GetPodcastFeedEndpoint(IConfiguration configuration) : Endpoint<Get
 
         var xmlBytes = stream.ToArray();
 
-        HttpContext.Response.ContentType = "application/xml";
+        // [REQUIREMENT] Include charset=utf-8 on the Content-Type header to match public feed and explicitly advertise UTF-8.
+        HttpContext.Response.ContentType = "application/xml; charset=utf-8";
         HttpContext.Response.ContentLength = xmlBytes.Length;
 
         // [REQUIREMENT] HTTP HEAD responses must return headers only with no response body.

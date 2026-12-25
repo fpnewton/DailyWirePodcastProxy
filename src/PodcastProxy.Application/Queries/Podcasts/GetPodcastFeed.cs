@@ -162,7 +162,7 @@ public class GetPodcastFeedQueryHandler : ICommandHandler<GetPodcastFeedQuery, R
                 {
                     item.Add(new XElement("description", episode.Description));
 
-                    // [REQUIREMENT] Emit <itunes:subtitle> for tag parity with public feeds (e.g., Megaphone) and legacy podcast clients.
+                    // [REQUIREMENT] Emit <itunes:subtitle> for tag parity with public feed and legacy podcast clients.
                     item.Add(new XElement(itunes + "subtitle", episode.Description));
                 }
 
