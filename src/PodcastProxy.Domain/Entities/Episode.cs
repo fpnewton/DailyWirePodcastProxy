@@ -7,8 +7,11 @@ namespace PodcastProxy.Domain.Entities;
 public class Episode : IEntity
 {
     private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
-    private static readonly Regex EpisodeNumberFromTitleRegex = new(@"Ep\.\w(?'num'\d+)", RegexOptions.Compiled);
-    private static readonly Regex EpisodeNumberFromSlugRegex = new(@"ep-(?'num'\d+)", RegexOptions.Compiled);
+    // [REQUIREMENT] <itunes:episode> must be an accurate positive integer when emitted.
+    // Fix regex to match optional whitespace ("\s*") instead of "\w" after "Ep.".
+    // Docs: https://help.apple.com/itc/podcasts_connect/#/itcb54353390
+    private static readonly Regex EpisodeNumberFromTitleRegex = new(@"Ep\.\s*(?'num'\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex EpisodeNumberFromSlugRegex = new(@"ep-(?'num'\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public string EpisodeId { get; set; } = null!;
     public string SeasonId { get; set; } = null!;

@@ -39,9 +39,10 @@ public class GetPodcastEpisodeEndpoint(
         var scheme = HttpContext.Request.Scheme;
         var host = HttpContext.Request.Host;
 
+        // [REQUIREMENT] Include the .m4a extension to keep the JSON API's audio stream URL consistent with the RSS enclosure URL.
         var audioStreamUrl = new Url($"{scheme}://{host}")
             .AppendPathSegment(configuration["Host:BasePath"])
-            .AppendPathSegments("daily-wire", "podcasts", "episodes", req.Slug, "streams", "audio")
+            .AppendPathSegments("daily-wire", "podcasts", "episodes", req.Slug, "streams", "audio.m4a")
             .SetQueryParam("auth", configuration["Authentication:AccessKey"]);
 
         var videoStreamUrl = new Url($"{scheme}://{host}")

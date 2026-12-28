@@ -56,13 +56,20 @@ public class FetchPodcastCommandHandler(IRepository<Podcast> repository) : IComm
 
         var show = showItem.Value.Show;
 
+        // [REQUIREMENT] Apple Podcasts requires square (1:1, 1400x1400 to 3000x3000) show cover artwork.
+        // Prefer Square over Landscape from DailyWire's thumbnail set.
+        // Docs: https://podcasters.apple.com/support/5514-show-cover-template
+        var coverUrl = !string.IsNullOrWhiteSpace(show.Images?.Thumbnail?.Square)
+            ? show.Images.Thumbnail.Square
+            : show.Images?.Thumbnail?.Landscape;
+
         var podcast = new Podcast
         {
             Id = show.Id,
             Slug = show.Slug,
             Name = show.Title,
             Description = show.Description,
-            CoverImage = new Uri(show.Images.Thumbnail.Landscape),
+            CoverImage = !string.IsNullOrWhiteSpace(coverUrl) ? new Uri(coverUrl) : null,
             BackgroundImage = new Uri(show.BackgroundImage),
             LogoImage = !string.IsNullOrEmpty(show.LogoImage) ? new Uri(show.LogoImage) : null
         };

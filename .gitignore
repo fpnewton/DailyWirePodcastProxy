@@ -341,3 +341,5 @@ ASALocalRun/
 **/*.g.ts
 /src/GroupDocs.Viewer.UI/assets
 /package-lock.json
+
+.DS_Store
